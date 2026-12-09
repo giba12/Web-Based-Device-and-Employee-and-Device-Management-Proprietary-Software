@@ -1,5 +1,38 @@
-# Vue 3 + Vite
+# EDMS client
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Vue 3 single-page app for the Employee & Device Management System. See the [root README](../README.md) for the project overview and the note about this being a partial snapshot.
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## Stack
+
+Vue 3 (`<script setup>`) · Vite · Vue Router · Pinia · Tailwind CSS · Axios · Firebase JS SDK · Socket.IO client
+
+## Scripts
+
+```bash
+npm install
+npm run dev       # start the Vite dev server
+npm run build     # production build to dist/
+npm run preview   # preview the production build
+npm run lint      # ESLint
+```
+
+## Configuration
+
+Placeholders (`?`) in `src/firebase/Firebase.js` and `src/store/AuthStore.js` stand in for the Firebase web config and the API base URL, which are not published. Replace them with your own values.
+
+## Structure
+
+```
+src/
+├── clientAPI/    API helpers
+├── components/   Layout and role-specific sidebars
+├── firebase/     Firebase client setup
+├── lib/          Axios instance and role → page permissions
+├── router/       Routes with role guards
+├── socket/       Socket.IO client
+├── store/        Pinia stores
+├── utils/        Logger
+└── views/        Pages
+```
+
+Route access is defined in `src/router/index.js` (`meta.roles`) and mirrored in `src/lib/permissions.js`. Client-side checks only shape the UI; the API enforces authorization.

@@ -1,7 +1,8 @@
 {
-  "name": "chatfront",
+  "name": "edms-client",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Vue 3 web client for the Employee & Device Management System (EDMS)",
   "type": "module",
   "scripts": {
     "dev": "vite",

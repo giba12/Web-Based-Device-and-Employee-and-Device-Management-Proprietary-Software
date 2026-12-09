@@ -1,3 +1,29 @@
+# Dependencies
 node_modules/
+
+# Environment and secrets
 .env
-server/firebaseServer/firebaseServiceAccountKey.json
+.env.*
+!.env.example
+**/firebaseServiceAccountKey.json
+*serviceAccount*.json
+
+# Uploaded files
+server/uploads/
+uploads/
+
+# Build output
+dist/
+dist-ssr/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,16 +1,16 @@
 {
-  "name": "server",
+  "name": "edms-server",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Express + MongoDB + Firebase API for the Employee & Device Management System (EDMS)",
+  "main": "API/server.js",
   "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon api/server.js",
-    "start": "node api/server.js"
+    "dev": "nodemon API/server.js",
+    "start": "node API/server.js"
   },
   "author": "gb",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "dependencies": {
     "bcrypt": "^5.1.1",
     "bcryptjs": "^3.0.2",
@@ -25,5 +25,6 @@
   "devDependencies": {
     "eslint": "^9.24.0",
     "nodemon": "^3.1.9"
-  }
+  },
+  "private": true
 }
