@@ -1,4 +1,5 @@
 
+import crypto from "crypto";
 import bcrypt from "bcrypt";
 import Employee from "../models/Employee.js";
 import { sendEmail } from "../utils/sendEmail.js";
@@ -15,13 +16,13 @@ function generateUserName(name) {
   return name.trim().toLowerCase().replace(/\s+/g, ".");
 }
 
-// Helper: generate an 8‐character temporary password (alphanumeric)
+// Helper: generate a 16-character temporary password from a secure random source
 function generateTempPassword() {
-  // This takes the last 8 chars of a base‐36 string. You can adjust complexity if needed.
-  return Math.random().toString(36).slice(-8);
+  return crypto.randomBytes(12).toString("base64url");
 }
 
 export const onboardUser = async (req, res) => {
+  let firebaseUid; // outside try so a failed save can roll back the account
   try {
     //check for fields
     const { name, email, phone, department, jobTitle, role } = req.body;
@@ -34,7 +35,7 @@ export const onboardUser = async (req, res) => {
     const password  = generateTempPassword(); //was tempPassword -> changed for firebase  
 
     const firebaseUser = await admin.auth().createUser({ email, password, displayName: name, });
-    const firebaseUid = firebaseUser.uid;
+    firebaseUid = firebaseUser.uid;
     console.log("[DEBUG] Firebase user created:", firebaseUid);
     
     // 1) Generate employeeID, username, and a temporary password:
@@ -53,7 +54,7 @@ export const onboardUser = async (req, res) => {
       jobTitle,
       roleType: role,      // must be one of ['Employee','IT','Admin','HR']
       username,        // must match the "username" field in Employee schema
-      password,
+      password: hashedPassword,
 
       // Default fields—can remain "N/A" or be removed if you prefer:
       deviceID:    "N/A",
@@ -77,32 +78,10 @@ export const onboardUser = async (req, res) => {
     // 3) Save to MongoDB
     await newEmployee.save();
     
-    console.log("Employee onboarded:", {
-      name,
-      username,
-      employeeID,
-      password //tempPassword
-    });
-    return res.status(201).json({
-      message: "Employee onboarded successfully",
-      employee: {
-        id: newEmployee._id,
-        name: newEmployee.name,
-        email: newEmployee.email,
-        username: newEmployee.username,
-        role: newEmployee.role
-      }
-    });
-
     // 4) Send the onboarding email (with username + temporary password)
-    await sendOnboardingEmail(email, username, tempPassword);
+    await sendEmail(email, username, password);
 
-    console.log("Employee onboarded:", {
-      name,
-      username,
-      employeeID,
-      tempPassword
-    });
+    console.log("Employee onboarded:", { name, username, employeeID });
     return res.status(201).json({
       message: "Employee onboarded successfully",
       employee: {
@@ -114,18 +93,17 @@ export const onboardUser = async (req, res) => {
       }
     });
 
-
   } catch (err) {
     console.error("Onboarding to mongo failed:", err);
     //delete firebase user
-    if (uid) {
-  try {
-    await admin.auth().deleteUser(uid);
-    console.log("[BACKEND] Deleting firebase user due to mongo failure:", uid);
-  } catch (deleteErr) {
-    console.error("[ERROR] Failed to delete Firebase user during rollback:", deleteErr);
-  }
-}
+    if (firebaseUid) {
+      try {
+        await admin.auth().deleteUser(firebaseUid);
+        console.log("[BACKEND] Deleting firebase user due to mongo failure:", firebaseUid);
+      } catch (deleteErr) {
+        console.error("[ERROR] Failed to delete Firebase user during rollback:", deleteErr);
+      }
+    }
     return res
       .status(500)
       .json({ error: "Onboarding failed", details: err.message });

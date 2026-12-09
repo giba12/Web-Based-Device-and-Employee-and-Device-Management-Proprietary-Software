@@ -41,12 +41,11 @@ export const sessionLogin = async (req, res) => {
     const payload = { uid, role };
     const appJwt = generateRoleToken(payload);
     console.log("[DEBUG] App JWT created successfully:", !!appJwt);
-    console.log("[DEBUG] App JWT value:", appJwt);
 
     //return cookie & role jwt
     res.cookie("session", sessionCookie, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "development", 
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: SESSION_DURATION,
     });

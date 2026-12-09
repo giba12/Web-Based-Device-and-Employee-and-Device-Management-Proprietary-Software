@@ -92,12 +92,12 @@ Base path `/api`. "Roles" is the role check applied in the route file.
 | POST | `/auth/logout` | — | Clear the session |
 | GET | `/auth/verifyToken` | session | Validate the current session |
 | PUT | `/auth/change-password` | authenticated | Change own password |
-| POST | `/onboard` | — | Create a new employee (Firebase + MongoDB + email) |
-| POST | `/deboard/firebase`, `/deboard/mongo` | authenticated | Remove an employee's access/record |
-| GET | `/employees` | — | Employee directory |
+| POST | `/onboard` | Admin, HR | Create a new employee (Firebase + MongoDB + email) |
+| POST | `/deboard/firebase`, `/deboard/mongo` | Admin, HR | Remove an employee's access/record |
+| GET | `/employees` | authenticated | Employee directory |
 | GET / PUT | `/employees/me` | authenticated | Read / update own profile |
-| GET / POST | `/devices` | — / Admin | List / create devices |
-| GET | `/devices/:id` | — | Device detail |
+| GET / POST | `/devices` | Admin, IT, HR / Admin | List / create devices |
+| GET | `/devices/:id` | Admin, IT, HR | Device detail |
 | PUT | `/devices/:id` | Admin, manager | Update a device |
 | DELETE | `/devices/:id` | Admin | Delete a device |
 | PUT | `/devices/:id/assign` | Admin, IT | Assign a device to an employee |

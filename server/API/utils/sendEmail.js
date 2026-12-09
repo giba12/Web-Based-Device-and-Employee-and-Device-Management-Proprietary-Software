@@ -11,10 +11,7 @@ export const sendEmail = async (to, username, password) => {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
       },
-      tls: {
-        rejectUnauthorized: false, // Allow self-signed certificates
-      },
-       });
+    });
 
     const mailOptions = {
       from: process.env.EMAIL_USER,

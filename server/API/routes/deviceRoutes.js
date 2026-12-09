@@ -31,9 +31,11 @@ router.post(
   }
 );
 
-// READ all devices
+// READ all devices (Admin/IT/HR)
 router.get(
   '/',
+  verifyRoleToken,
+  checkRole(['Admin', 'IT', 'HR']),
   async (req, res) => {
     try {
       const devices = await Device.find().populate('assignedTo', 'name');
@@ -45,9 +47,11 @@ router.get(
   }
 );
 
-// READ single device
+// READ single device (Admin/IT/HR)
 router.get(
   '/:id',
+  verifyRoleToken,
+  checkRole(['Admin', 'IT', 'HR']),
   async (req, res) => {
     try {
       const device = await Device.findById(req.params.id).populate('assignedTo', 'name');

@@ -1,12 +1,21 @@
 import express from "express";
 import Employee from "../models/Employee.js";
 import { verifyIdToken } from "../middleware/verifyToken.js";
+import { verifyToken } from "../controllers/verifyTokenController.js";
+import { verifyRoleToken } from "../middleware/auth.js";
+import checkRole from "../middleware/authorizeRole.js";
 import { getProfile, updateProfile, deleteEmployee } from '../controllers/employeeController.js';
 
 const router = express.Router();
 
-// Directory listing (no auth)
-router.get("/", async (req, res) => {
+// Fields a user may change on their own profile. Role, IDs and credentials are
+// deliberately absent.
+const SELF_EDITABLE_FIELDS = [
+  "name", "email", "phone", "dob", "gender", "maritalStatus", "jobTitle"
+];
+
+// Directory listing (any signed-in employee)
+router.get("/", verifyToken, async (req, res) => {
   try {
     const employees = await Employee
       .find({}, "name department email firebaseUid")
@@ -35,13 +44,17 @@ router.get('/me', verifyIdToken, async (req, res) => {
 router.put('/me', verifyIdToken, async (req, res) => {
   try {
     const uid = req.firebaseUser.uid;
-    const updates = req.body;
+    const body = req.body ?? {};
+    const updates = Object.fromEntries(
+      SELF_EDITABLE_FIELDS
+        .filter((field) => body[field] !== undefined)
+        .map((field) => [field, body[field]])
+    );
 
-    // Example: update employee in DB by firebaseUid = uid
     const employee = await Employee.findOneAndUpdate(
       { firebaseUid: uid },
-      updates,
-      { new: true }
+      { $set: updates },
+      { new: true, runValidators: true }
     );
 
     if (!employee) return res.status(404).json({ message: 'Employee not found' });
@@ -53,7 +66,7 @@ router.put('/me', verifyIdToken, async (req, res) => {
   }
 });
 
-router.post("/firebase", verifyIdToken, async (req, res) => {
+router.post("/firebase", verifyRoleToken, checkRole(['Admin', 'HR']), async (req, res) => {
   const { uid } = req.body;
    console.log(`[BACKEND DEBUG] user to be deleted: ${uid}`);
   if (!uid) return res.status(400).json({ message: 'UID is required.' });
